@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Scientific Number</title>
+<style>
+    body {
+        background: #0f0f1a;
+        font-family: 'Segoe UI', sans-serif;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        background: rgba(255,255,255,0.05);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: 20px;
+        width: 350px;
+        box-shadow: 0 0 30px rgba(0, 150, 255, 0.2);
+    }
+
+    h1 {
+        font-size: 22px;
+        text-align: center;
+        margin-bottom: 20px;
+        color: #8ab4ff;
+        letter-spacing: 1px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        outline: none;
+        background: #1c1c2e;
+        color: white;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(45deg, #4facfe, #00f2fe);
+        color: black;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+    }
+
+    .result {
+        margin-top: 20px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .valid { color: #00ffae; }
+    .error { color: #ff5c5c; }
+    .warn  { color: #ffd166; }
+
+    .scan {
+        animation: scan 1s linear;
+    }
+
+    @keyframes scan {
+        0% { opacity: 0; }
+        50% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    /* 🔥 SHAKE EFFECT */
+    .shake {
+        animation: shake 0.4s;
+    }
+
+    @keyframes shake {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        50% { transform: translateX(5px); }
+        75% { transform: translateX(-5px); }
+        100% { transform: translateX(0); }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container" id="box">
+    <h1>Scientific Number</h1>
+
+    <input type="text" id="input" placeholder="Enter number...">
+    <button onclick="analyze()">Analyze</button>
+
+    <div id="output" class="result"></div>
+</div>
+
+<script>
+function isScientific(str) {
+    return /^-?\d+(\.\d+)?\s*x\s*10\^[-+]?\d+$/i.test(str);
+}
+
+function shakeBox() {
+    let box = document.getElementById("box");
+    box.classList.add("shake");
+
+    setTimeout(() => {
+        box.classList.remove("shake");
+    }, 400);
+}
+
+function analyze() {
+    let input = document.getElementById("input").value.trim().toLowerCase();
+    let output = document.getElementById("output");
+
+    output.innerHTML = "<span class='scan'>Analyzing...</span>";
+
+    setTimeout(() => {
+        if (isScientific(input)) {
+            let parts = input.split(/x\s*10\^/);
+            let a = parseFloat(parts[0]);
+            let n = parseInt(parts[1]);
+
+            if (Math.abs(a) >= 1 && Math.abs(a) < 10) {
+                output.innerHTML = `
+                <div class="valid">✔ VALID SCIENTIFIC NUMBER</div>
+                ${a} × 10<sup>${n}</sup><br>
+                Reverse: ${a * Math.pow(10,n)}
+                `;
+            } else {
+                shakeBox();
+
+                let fixedA = a;
+                let fixedN = n;
+
+                while (Math.abs(fixedA) >= 10) {
+                    fixedA /= 10;
+                    fixedN++;
+                }
+
+                while (Math.abs(fixedA) < 1) {
+                    fixedA *= 10;
+                    fixedN--;
+                }
+
+                output.innerHTML = `
+                <div class="error">❌ NOT VALID</div>
+                Fix: ${fixedA.toFixed(2)} × 10<sup>${fixedN}</sup>
+                `;
+            }
+
+        } else {
+            let num = parseFloat(input);
+
+            if (isNaN(num)) {
+                shakeBox();
+                output.innerHTML = "<div class='error'>Invalid input</div>";
+                return;
+            }
+
+            if (num === 0) {
+                shakeBox();
+                output.innerHTML = "<div class='warn'>0 cannot be scientific notation</div>";
+                return;
+            }
+
+            shakeBox();
+
+            let temp = num;
+            let step = 0;
+
+            while (Math.abs(temp) >= 10) {
+                temp /= 10;
+                step++;
+            }
+
+            while (Math.abs(temp) < 1) {
+                temp *= 10;
+                step--;
+            }
+
+            output.innerHTML = `
+            <div class="error">❌ NOT SCIENTIFIC NUMBER</div>
+            ✔ ${temp.toFixed(4)} × 10<sup>${step}</sup>
+            `;
+        }
+    }, 800);
+}
+</script>
+
+</body>
+</html>
